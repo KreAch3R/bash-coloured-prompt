@@ -18,7 +18,7 @@ Minimal system-wide coloured bash prompt for Debian/Ubuntu.
 ## One-line install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KreAch3R/bash-coloured-prompt/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KreAch3R/bash-coloured-prompt/master/install.sh | bash
 ```
 
 ## Configuration
