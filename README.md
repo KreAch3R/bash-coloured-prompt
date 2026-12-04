@@ -12,9 +12,6 @@ Minimal system-wide coloured bash prompt for Debian/Ubuntu.
 - Conversion runs only once per shell
 - Survives package upgrades
 
-**Authored by KreAch3R**
-**Implemented by Grok (xAI)**
-
 ## One-line install
 
 ```bash
