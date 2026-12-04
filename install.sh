@@ -5,11 +5,24 @@
 set -euo pipefail
 
 DEST="/etc/profile.d/coloured-prompt.sh"
-SCRIPT_URL="https://raw.githubusercontent.com/KreAch3R/bash-coloured-prompt/main/coloured-prompt.sh"
+SCRIPT_URL="https://raw.githubusercontent.com/KreAch3R/bash-coloured-prompt/master/coloured-prompt.sh"
+
+# Root (e.g. LXC without sudo) installs directly; everyone else goes through sudo
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
 
 echo "Installing coloured prompt to $DEST ..."
-curl -fsSL "$SCRIPT_URL" | sudo tee "$DEST" > /dev/null
-sudo chmod 644 "$DEST"
+curl -fsSL --proto '=https' --tlsv1.2 "$SCRIPT_URL" -o "$tmp"
+
+# Never put a truncated or broken download into /etc/profile.d
+if [ ! -s "$tmp" ] || ! bash -n "$tmp"; then
+    echo "Download failed or is not valid bash; nothing installed." >&2
+    exit 1
+fi
+
+$SUDO install -o root -g root -m 644 "$tmp" "$DEST"
 
 echo "Done. Open a new terminal or SSH session."
 echo
