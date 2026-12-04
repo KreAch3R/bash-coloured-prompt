@@ -8,7 +8,7 @@ Minimal system-wide coloured bash prompt for Debian/Ubuntu.
 - Optional true-colour (`#RRGGBB`)
 - Hostname colour is primary
 - Username & root fall back automatically
-- Colours follow you into `sudo -i`
+- Colours follow you into `sudo -i` and `su -` (PAM loads `/etc/environment`)
 - Conversion runs only once per shell
 - Survives package upgrades
 
@@ -23,38 +23,42 @@ curl -fsSL https://raw.githubusercontent.com/KreAch3R/bash-coloured-prompt/maste
 
 ## Configuration
 
-Add to `~/.bashrc`:
+Add to `/etc/environment` (as root). It's read by PAM at every login, not by a shell, so use plain `KEY=value` with no quotes and no `export`:
 
-```bash
-HOSTNAME_COLOR="01;32"        # stock green (default)
-# HOSTNAME_COLOR="01;31"      # red
-# HOSTNAME_COLOR="#FF5555"    # true-colour
-
-# USERNAME_COLOR="01;36"
-# ROOT_COLOR="01;31"
 ```
+HOSTNAME_COLOR=01;32
+# HOSTNAME_COLOR=01;31
+# HOSTNAME_COLOR=FF5555
+
+# USERNAME_COLOR=01;36
+# ROOT_COLOR=01;31
+```
+
+Accepted values: SGR codes like `01;36`, or hex `RRGGBB` (`#RRGGBB` also works, but `#` starts a comment in `/etc/environment`, so leave it out there). Anything else falls back to the default green. Log out and back in to apply.
+
+Don't set the colours in `~/.bashrc` as well: the prompt reads the environment, so a `.bashrc` value would only confuse things.
 
 ## Examples
 
 **Same colour (hostname only)**
-```bash
-HOSTNAME_COLOR="01;32"
+```
+HOSTNAME_COLOR=01;32
 ```
 
 **Different user / host colours**
-```bash
-HOSTNAME_COLOR="01;36"        # cyan hostname
-USERNAME_COLOR="01;33"        # yellow username
+```
+HOSTNAME_COLOR=01;36
+USERNAME_COLOR=01;33
 ```
 
 **Root colour (used with `sudo -i`)**
-```bash
-HOSTNAME_COLOR="01;36"
-ROOT_COLOR="01;31"
+```
+HOSTNAME_COLOR=01;36
+ROOT_COLOR=01;31
 ```
 
 ## Caveats
- * Non-login or non-interactive shells like `su -`, `su -l` won't work
+ * Shells that skip login don't read `/etc/environment`, so they get the default green: `incus exec <name> -- bash`, `docker exec`, plain `su` without `-`
  * screen won't work by default on Debian Trixie, needs >5.0.2 (source built) and this `~/.screenrc`:
  ```
  defshell -bash

@@ -26,11 +26,12 @@ $SUDO install -o root -g root -m 644 "$tmp" "$DEST"
 
 echo "Done. Open a new terminal or SSH session."
 echo
-echo "Configure colours in ~/.bashrc, for example:"
-echo '  HOSTNAME_COLOR="01;31"        # classic red'
-echo '  # or'
-echo '  HOSTNAME_COLOR="#FF5555"      # true-colour'
+echo "Configure colours in /etc/environment (plain KEY=value, no quotes), for example:"
+echo '  HOSTNAME_COLOR=01;31        # classic red'
+echo '  HOSTNAME_COLOR=FF5555       # true-colour (leave out the #)'
 echo
 echo '  # Optional:'
-echo '  USERNAME_COLOR="01;36"'
-echo '  ROOT_COLOR="01;31"'
+echo '  USERNAME_COLOR=01;36'
+echo '  ROOT_COLOR=01;31'
+echo
+echo "Log out and back in to apply."

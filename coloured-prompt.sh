@@ -1,6 +1,11 @@
 # coloured-prompt.sh
 # System-wide coloured bash prompt (classic ANSI + hex support)
 # Authored by KreAch3R | Implemented by Grok (xAI)
+#
+# Colours come from the environment only: set HOSTNAME_COLOR (and optionally
+# USERNAME_COLOR, ROOT_COLOR) in /etc/environment. PAM loads that file at every
+# login (ssh, console, su -, sudo -i), so root gets the same colours with no
+# file reading here.
 
 # /etc/profile is also read by plain sh: stay POSIX until we know this is interactive bash
 [ -n "${BASH_VERSION:-}" ] || return 0
@@ -25,17 +30,6 @@ _cp_colour_to_ansi() {
     fi
 }
 
-# Read NAME=value from a file as plain text (never executed). Last assignment wins,
-# like bash. Handles optional "export", quotes and trailing comments.
-_cp_read_var() {
-    local file=$1 name=$2 line val='' re
-    re="^[[:space:]]*(export[[:space:]]+)?${name}=(\"([^\"]*)\"|'([^']*)'|([^[:space:]#]*))"
-    while IFS= read -r line; do
-        [[ $line =~ $re ]] && val=${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}
-    done < <(head -c 65536 -- "$file" 2>/dev/null)
-    printf '%s' "$val"
-}
-
 _force_coloured_prompt() {
     # Run only once: remove only our own entry, leave the rest of PROMPT_COMMAND untouched
     PROMPT_COMMAND=${PROMPT_COMMAND/_force_coloured_prompt; /}
@@ -43,20 +37,6 @@ _force_coloured_prompt() {
     [[ $PROMPT_COMMAND == _force_coloured_prompt ]] && PROMPT_COMMAND=
 
     local hc=${HOSTNAME_COLOR:-} uc=${USERNAME_COLOR:-} rc=${ROOT_COLOR:-}
-
-    # Root via sudo: take the colours from the original user's ~/.bashrc, as text only
-    if (( EUID == 0 )) && [[ ${SUDO_USER:-} =~ ^[a-z_][a-z0-9_.-]*\$?$ && $SUDO_USER != root ]]; then
-        local entry home user_bashrc v
-        entry=$(getent passwd -- "$SUDO_USER") || entry=
-        home=$(cut -d: -f6 <<<"$entry")
-        user_bashrc=$home/.bashrc
-        # Regular files only: a FIFO or device would hang or flood root's shell
-        if [[ -n $home && -f $user_bashrc && -r $user_bashrc ]]; then
-            v=$(_cp_read_var "$user_bashrc" HOSTNAME_COLOR); [[ -n $v ]] && hc=$v
-            v=$(_cp_read_var "$user_bashrc" USERNAME_COLOR); [[ -n $v ]] && uc=$v
-            v=$(_cp_read_var "$user_bashrc" ROOT_COLOR);     [[ -n $v ]] && rc=$v
-        fi
-    fi
 
     _cp_valid_colour "$hc" || hc='01;32'
     _cp_valid_colour "$uc" || uc=$hc
